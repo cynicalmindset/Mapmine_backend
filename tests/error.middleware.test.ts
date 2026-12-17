@@ -82,7 +82,7 @@ describe("errorHandler", () => {
     });
   });
 
-  it("returns 500 for non-P2002 Prisma known request errors", () => {
+  it("returns 404 for missing records", () => {
     consoleErrorSpy = spyOn(console, "error").mockImplementation(() => {});
     const { res, result } = createMockResponse();
     const prismaErr = new Prisma.PrismaClientKnownRequestError(
@@ -92,9 +92,9 @@ describe("errorHandler", () => {
 
     errorHandler(prismaErr, {} as Request, res, (() => {}) as NextFunction);
 
-    expect(result.statusCode).toBe(500);
-    expect(result.body).toEqual({ message: "Internal server error" });
-    expect(consoleErrorSpy).toHaveBeenCalledTimes(1);
+    expect(result.statusCode).toBe(404);
+    expect(result.body).toEqual({ message: "Record not found" });
+    expect(consoleErrorSpy).toHaveBeenCalledTimes(0);
   });
 
   it("returns 500 for unexpected errors", () => {

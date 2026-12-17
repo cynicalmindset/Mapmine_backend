@@ -1,7 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import type { NextFunction, Request, Response } from "express";
 import jwt from "jsonwebtoken";
-import { authenticate } from "../src/middleware/auth.middleware.js";
+import { verifyBearer as authenticate } from "../src/middleware/auth.middleware.js";
 import { AppError } from "../src/utils/AppError.js";
 import { generateAccessToken } from "../src/utils/token.js";
 

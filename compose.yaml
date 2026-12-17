@@ -1,0 +1,37 @@
+services:
+  db:
+    image: postgis/postgis:17-3.5
+    environment:
+      POSTGRES_DB: mapmine
+      POSTGRES_USER: mapmine
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U mapmine -d mapmine"]
+      interval: 5s
+      timeout: 4s
+      retries: 15
+  api:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://mapmine:${POSTGRES_PASSWORD:?required}@db:5432/mapmine
+      NODE_ENV: production
+      PORT: 3000
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3000:3000"
+  swagger:
+    image: swaggerapi/swagger-ui:v5.17.14
+    profiles: [docs]
+    volumes:
+      - ./docs/openapi.json:/spec/openapi.json:ro
+    environment:
+      SWAGGER_JSON: /spec/openapi.json
+    ports:
+      - "127.0.0.1:8080:8080"
+volumes:
+  data:

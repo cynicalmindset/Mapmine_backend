@@ -1,0 +1,667 @@
+{
+  "info": {
+    "name": "MapMine",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    }
+  ],
+  "item": [
+    {
+      "name": "GET /health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health",
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "GET /ready",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/ready",
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "GET /s/{token}",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/s/{{token}}",
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "GET /s/{token}/thumbnail",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/s/{{token}}/thumbnail",
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "POST /api/auth/register",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/register",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\",\n  \"displayName\": \"Explorer\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "POST /api/auth/login",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/login",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "POST /api/auth/refresh",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/refresh",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "POST /api/auth/logout",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/logout",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "POST /api/auth/logout-all",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/logout-all"
+      }
+    },
+    {
+      "name": "POST /api/auth/me/avatar",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/me/avatar",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "image",
+              "type": "file",
+              "src": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "POST /api/auth/reset/request",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/reset/request",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "POST /api/auth/reset/confirm",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/reset/confirm",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"token\": \"{{token}}\",\n  \"password\": \"{{password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "GET /api/users/me",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/users/me"
+      }
+    },
+    {
+      "name": "PATCH /api/users/me",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/users/me",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"displayName\": \"Explorer\",\n  \"bio\": \"{{bio}}\",\n  \"avatarUrl\": \"{{avatarUrl}}\",\n  \"isPublic\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "DELETE /api/users/me",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/users/me",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"password\": \"{{password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "GET /api/users/{username}",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/users/{{username}}",
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "PUT /api/users/me/social-links",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/users/me/social-links",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"platform\": \"github\",\n  \"url\": \"{{url}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "DELETE /api/users/me/social-links/{platform}",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/users/me/social-links/{{platform}}"
+      }
+    },
+    {
+      "name": "GET /api/discover",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/discover?q={{q}}"
+      }
+    },
+    {
+      "name": "POST /api/exploration/sync",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/exploration/sync",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"points\": [\n    {\n      \"latitude\": 12,\n      \"longitude\": 2,\n      \"accuracy\": 5,\n      \"recordedAt\": \"{{$isoTimestamp}}\"\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "GET /api/exploration/cells",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/exploration/cells"
+      }
+    },
+    {
+      "name": "POST /api/activities/start",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/activities/start",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"category\": \"RUN\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "GET /api/activities",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/activities"
+      }
+    },
+    {
+      "name": "GET /api/activities/active",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/activities/active"
+      }
+    },
+    {
+      "name": "GET /api/activities/{id}",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/activities/{{id}}"
+      }
+    },
+    {
+      "name": "POST /api/activities/{id}/sync",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/activities/{{id}}/sync",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"points\": [\n    {\n      \"latitude\": 12,\n      \"longitude\": 2,\n      \"accuracy\": 5,\n      \"recordedAt\": \"{{$isoTimestamp}}\"\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "POST /api/activities/{id}/finish",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/activities/{{id}}/finish"
+      }
+    },
+    {
+      "name": "POST /api/activities/{id}/cancel",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/activities/{{id}}/cancel"
+      }
+    },
+    {
+      "name": "GET /api/territories",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/territories"
+      }
+    },
+    {
+      "name": "POST /api/territories",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/territories",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"activityId\": \"{{activityId}}\",\n  \"name\": \"Test\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "GET /api/territories/{id}",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/territories/{{id}}"
+      }
+    },
+    {
+      "name": "POST /api/territories/{id}/challenges",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/territories/{{id}}/challenges",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"category\": \"RUN\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "POST /api/challenges/{id}/complete",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/challenges/{{id}}/complete"
+      }
+    },
+    {
+      "name": "GET /api/leaderboards",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/leaderboards"
+      }
+    },
+    {
+      "name": "POST /api/spots",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/spots",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Test\",\n  \"description\": \"Sample\",\n  \"category\": \"park\",\n  \"lat\": 12,\n  \"lng\": 2,\n  \"visibility\": \"PRIVATE\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "GET /api/spots",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/spots"
+      }
+    },
+    {
+      "name": "GET /api/spots/mine",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/spots/mine"
+      }
+    },
+    {
+      "name": "GET /api/spots/saved",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/spots/saved"
+      }
+    },
+    {
+      "name": "GET /api/spots/{id}",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/spots/{{id}}"
+      }
+    },
+    {
+      "name": "PATCH /api/spots/{id}",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/spots/{{id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Test\",\n  \"description\": \"Sample\",\n  \"category\": \"park\",\n  \"lat\": 12,\n  \"lng\": 2,\n  \"visibility\": \"PRIVATE\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "DELETE /api/spots/{id}",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/spots/{{id}}"
+      }
+    },
+    {
+      "name": "PUT /api/spots/{id}/save",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/spots/{{id}}/save"
+      }
+    },
+    {
+      "name": "DELETE /api/spots/{id}/save",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/spots/{{id}}/save"
+      }
+    },
+    {
+      "name": "POST /api/spots/{id}/image",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/spots/{{id}}/image",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "image",
+              "type": "file",
+              "src": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET /api/spots/{id}/thumbnail",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/spots/{{id}}/thumbnail"
+      }
+    },
+    {
+      "name": "POST /api/spots/{id}/shares",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/spots/{{id}}/shares",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"expires\": \"{{expires}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "DELETE /api/spots/{id}/shares/{token}",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/spots/{{id}}/shares/{{token}}"
+      }
+    },
+    {
+      "name": "GET /api/badges",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/badges"
+      }
+    },
+    {
+      "name": "PUT /api/badges",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/badges",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"badges\": [\n    \"explorer\"\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "GET /api/notifications",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/notifications"
+      }
+    },
+    {
+      "name": "POST /api/notifications/{id}/read",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/notifications/{{id}}/read"
+      }
+    },
+    {
+      "name": "PUT /api/preferences",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/preferences",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"notify\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "PUT /api/devices",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/devices",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"token\": \"{{token}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "POST /api/reports",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/reports",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"kind\": \"{{kind}}\",\n  \"target\": \"{{target}}\",\n  \"reason\": \"Review requested\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "GET /api/admin/events",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/admin/events"
+      }
+    },
+    {
+      "name": "POST /api/admin/actions",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/admin/actions",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"kind\": \"{{kind}}\",\n  \"target\": \"{{target}}\",\n  \"reason\": \"Review requested\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

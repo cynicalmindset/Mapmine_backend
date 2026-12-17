@@ -145,7 +145,7 @@ describe("upload middleware and storage service", () => {
       (e: unknown) => e
     );
     expect(uploadErr).toBeInstanceOf(Error);
-    expect((uploadErr as Error).message).toBe("Cloudinary down");
+    expect((uploadErr as Error).message).toBe("Image service unavailable");
 
     errSpy.mockRestore();
     const emptySpy = spyOn(
@@ -167,7 +167,7 @@ describe("upload middleware and storage service", () => {
       (e: unknown) => e
     );
     expect(emptyErr).toBeInstanceOf(Error);
-    expect((emptyErr as Error).message).toBe("Upload failed: no result returned");
+    expect((emptyErr as Error).message).toBe('Image service unavailable');
   });
 
   it("calls cloudinary.uploader.destroy with authenticated type on deleteImage", async () => {

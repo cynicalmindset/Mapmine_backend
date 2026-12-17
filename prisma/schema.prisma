@@ -1,6 +1,7 @@
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider        = "prisma-client"
+  output          = "../src/generated/prisma"
+  previewFeatures = ["partialIndexes"]
 }
 
 datasource db {
@@ -16,40 +17,57 @@ model spatial_ref_sys {
   proj4text String? @db.VarChar(2048)
 }
 
-model User {
-  id            String   @id @default(uuid())
-  email         String   @unique
-  username      String   @unique
-  password_hash String
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+model SignupCounter {
+ id Int @id
+ total Int
+}
 
-  profile  Profile?
-  stats    user_stats?
-  sessions Session[]
-  socialLinks SocialLink[]
+model User {
+  id            String       @id @default(uuid())
+  email         String       @unique
+  username      String       @unique
+  password_hash String
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  admin         Boolean      @default(false)
+  suspended     Boolean      @default(false)
+  notify        Boolean      @default(true)
+  signup        Int?         @unique(map: "signup_unique") @default(autoincrement())
+  activities    Activity[]
+  Award         Award[]
+  Device        Device[]
+  Notice        Notice[]
+  Ownership     Ownership[]
+  profile       Profile?
+  Reset         Reset[]
+  Saved         Saved[]
+  sessions      Session[]
+  socialLinks   SocialLink[]
+  Spot          Spot[]
+  Territory     Territory[]
+  cells         UserCell[]
+  Visit         Visit[]
+  stats         user_stats?
 }
 
 model Profile {
-  userId      String  @id
-  displayname String
-  bio         String?
-  avatarUrl   String?
+  userId         String  @id
+  displayname    String
+  bio            String?
+  avatarUrl      String?
+  isPublic       Boolean @default(true)
   avatarPublicId String?
-  isPublic    Boolean @default(true)
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user           User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model user_stats {
-  userId      String @id
-  speed       Float  @default(0)
-  area        Float  @default(0)
-  distance    Float  @default(0)
-  cells       Float  @default(0)
-  territories Int    @default(0)
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId         String @id
+  speed          Float  @default(0)
+  areaUnlockedM2 Float  @default(0)
+  distance       Float  @default(0)
+  totalCells     Int    @default(0)
+  territories    Int    @default(0)
+  user           User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Session {
@@ -59,19 +77,216 @@ model Session {
   expiresAt DateTime
   revokedAt DateTime?
   createdAt DateTime  @default(now())
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  family    String    @default(dbgenerated("(gen_random_uuid())::text"))
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+  @@index([family])
 }
 
 model SocialLink {
-  id        String @id @default(uuid())
-  userId    String
-  platform  String
-  url       String
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id       String @id @default(uuid())
+  userId   String
+  platform String
+  url      String
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, platform])
+}
+
+model UserCell {
+  userId         String
+  h3Index        String
+  firstVisitedAt DateTime @default(now())
+  lastVisitedAt  DateTime @default(now())
+  visitCount     Int      @default(1)
+  lat            Float?
+  lng            Float?
+  changed        DateTime @default(now())
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, h3Index])
+  @@index([h3Index])
+  @@index([userId, changed, h3Index])
+}
+
+model Activity {
+  id              String          @id @default(uuid())
+  userId          String
+  startedAt       DateTime        @default(now())
+  endedAt         DateTime?
+  distanceM       Float           @default(0)
+  maxSpeedMps     Float           @default(0)
+  averageSpeedMps Float           @default(0)
+  status          ActivityStatus  @default(ACTIVE)
+  isClosedLoop    Boolean         @default(false)
+  boundary        Json?
+  enclosedAreaM2  Float           @default(0)
+  category        String          @default("RUN")
+  verification    String          @default("PENDING")
+  durationS       Float           @default(0)
+  newCells        Int             @default(0)
+  newArea         Float           @default(0)
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  points          ActivityPoint[]
+  Attempt         Attempt?
+  Territory       Territory?
+
+  @@index([userId, status])
+  @@index([category, verification, endedAt])
+  @@index([userId, startedAt])
+}
+
+model ActivityPoint {
+  id         String   @id @default(uuid())
+  activityId String
+  latitude   Float
+  longitude  Float
+  accuracy   Float
+  recordedAt DateTime
+  activity   Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+
+  @@unique([activityId, recordedAt])
+}
+
+model Attempt {
+  activity  String    @id
+  territory String
+  seconds   Float?
+  won       Boolean   @default(false)
+  Activity  Activity  @relation(fields: [activity], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  Territory Territory @relation(fields: [territory], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([territory, seconds])
+}
+
+model Award {
+  userId   String
+  badge    String
+  position Int?
+  at       DateTime @default(now())
+  User     User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([userId, badge])
+}
+
+model Device {
+  token  String @id
+  userId String
+  User   User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model Event {
+  id     Int      @id @default(autoincrement())
+  actor  String
+  kind   String
+  target String
+  reason String
+  at     DateTime @default(now())
+}
+
+model Job {
+  id    Int      @id @default(autoincrement())
+  kind  String
+  value String
+  tries Int      @default(0)
+  due   DateTime @default(now())
+}
+
+model Notice {
+  id      Int      @id @default(autoincrement())
+  userId  String
+  message String
+  seen    Boolean  @default(false)
+  at      DateTime @default(now())
+  User    User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([userId, id])
+}
+
+model Ownership {
+  id        Int       @id @default(autoincrement())
+  territory String
+  owner     String?
+  at        DateTime  @default(now())
+  User      User?     @relation(fields: [owner], references: [id], onUpdate: NoAction)
+  Territory Territory @relation(fields: [territory], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model Reset {
+  hash    String   @id
+  userId  String
+  expires DateTime
+  User    User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model Saved {
+  userId String
+  spot   String
+  Spot   Spot   @relation(fields: [spot], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  User   User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([userId, spot])
+}
+
+model Share {
+  hash    String    @id
+  spot    String
+  expires DateTime?
+  Spot    Spot      @relation(fields: [spot], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([spot])
+}
+
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model Spot {
+  id          String  @id @default(dbgenerated("(gen_random_uuid())::text"))
+  author      String
+  name        String
+  description String
+  category    String
+  visibility  String
+  hidden      Boolean @default(false)
+  lat         Float
+  lng         Float
+  image       String?
+  Saved       Saved[]
+  Share       Share[]
+  User        User    @relation(fields: [author], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([visibility, hidden, id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model Territory {
+  id        String                  @id @default(dbgenerated("(gen_random_uuid())::text"))
+  name      String
+  source    String?                 @unique
+  owner     String?
+  category  String
+  seconds   Float
+  approved  Boolean                 @default(false)
+  hidden    Boolean                 @default(false)
+  shape     Unsupported("geometry")
+  Attempt   Attempt[]
+  Ownership Ownership[]
+  User      User?                   @relation(fields: [owner], references: [id], onUpdate: NoAction)
+  Activity  Activity?               @relation(fields: [source], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([shape], type: Gist)
+}
+
+model Visit {
+  userId String
+  key    String
+  User   User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([userId, key])
+}
+
+enum ActivityStatus {
+  ACTIVE
+  COMPLETED
+  CANCELLED
 }
